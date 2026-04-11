@@ -1,0 +1,78 @@
+create database shop_db;
+
+use shop_db;
+
+create table customers ( customer_id int primary key auto_increment,customer_name varchar(50), email varchar(50), city varchar(50), region varchar(50));
+
+create table products ( product_id int primary key auto_increment, product_name varchar(100), price decimal(10,2), stock int);
+
+
+create table orders ( order_id int primary key auto_increment, customer_id int, product_id int, order_amount decimal(10,2),
+    order_date date, foreign key (customer_id) references customers(customer_id), foreign key (product_id) references products(product_id));
+
+
+insert into customers (customer_name, email, city, region) values
+('Rahul', 'rahul@gmail.com', 'Delhi', 'North'),
+('Anita', 'anita@gmail.com', 'Mumbai', 'West'),
+('Kiran', 'kiran@gmail.com', 'Hyderabad', 'South'),
+('Sneha', 'sneha@gmail.com', 'Chennai', 'South'),
+('Amit', 'amit@gmail.com', 'Delhi', 'North');
+
+insert into products (product_name, price, stock) values ('Laptop', 60000, 10), ('Phone', 30000, 20), ('Headphones', 2000, 50), ('Keyboard', 1500, 40);
+
+
+insert into orders (customer_id, product_id, order_amount, order_date) values (1, 1, 60000, '2026-04-01'), (2, 2, 30000, '2026-04-02'), (3, 3, 2000, '2026-04-03'),
+(1, 2, 30000, '2026-04-04'), (4, 4, 1500, '2026-04-05');
+
+-- Assignment 1: Write a SELECT query to retrieve all columns from a 'customers' table, and modify it to return 
+-- only the customer name and email address for customers in a specific city.
+
+select * from customers;
+select * from orders;
+
+select customer_name, email from customers where city='Hyderabad';
+
+-- Assignment 2: Craft a query using an INNER JOIN to combine 'orders' and 'customers' tables for customers in a specified region,
+-- and a LEFT JOIN to display all customers including those without orders.
+
+select c.customer_name, o.order_id, o.order_amount from customers c
+inner join orders o on c.customer_id = o.customer_id where c.region = 'South';
+
+select c.customer_name, o.order_id, o.order_amount from customers c left join orders o on c.customer_id=o.customer_id;
+
+-- Assignment 4: Compose SQL statements to BEGIN a transaction, INSERT a new record into the 'orders' table, COMMIT the transaction, 
+-- then UPDATE the 'products' table, and ROLLBACK the transaction.
+
+start transaction;
+
+insert into orders (customer_id, product_id, order_amount, order_date)
+values (2, 1, 60000, '2026-04-10');
+
+commit;
+
+start transaction;
+
+update products set stock = stock - 1 where product_id = 1;
+
+rollback;
+
+-- Assignment 5: Begin a transaction, perform a series of INSERTs into 'orders', setting a SAVEPOINT after each,
+-- rollback to the second SAVEPOINT, and COMMIT the overall transaction.
+
+start transaction;
+
+insert into orders values (null, 1, 2, 30000, '2026-04-10');
+savepoint save1;
+
+insert into orders values (null, 2, 3, 2000, '2026-04-10');
+savepoint save2;
+
+insert into orders values (null, 3, 1, 60000, '2026-04-10');
+savepoint save3;
+
+-- rolling back
+rollback to save2;
+
+-- Committing
+commit;
+
